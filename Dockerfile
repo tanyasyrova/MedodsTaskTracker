@@ -5,6 +5,7 @@ ARG APP_HOME=/app
 RUN apt-get update -qq && apt-get install --no-install-recommends -y \
     build-essential \
     libpq-dev \
+    libyaml-dev \
     postgresql-client \
     git \
     curl \

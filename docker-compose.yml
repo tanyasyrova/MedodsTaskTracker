@@ -9,6 +9,7 @@ services:
 
   web:
     build: .
+    working_dir: /app
     command: bundle exec rails server -b 0.0.0.0
     volumes:
       - .:/app
@@ -20,3 +21,4 @@ services:
       DATABASE_HOST: db
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: password
+      RAILS_ENV: development
