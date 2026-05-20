@@ -21,4 +21,6 @@ services:
       DATABASE_HOST: db
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: password
+      DATABASE_NAME: medods_task_tracker_development
+      DATABASE_TEST_NAME: medods_task_tracker_test
       RAILS_ENV: development
