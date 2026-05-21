@@ -1,24 +1,169 @@
-# README
+# MedodsTaskTracker
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+API-модуль трекера рабочих задач для медицинской информационной системы.
 
-Things you may want to cover:
+## Технологии
 
-* Ruby version
+- Ruby 3.4.x
+- Rails 8.1.x
+- PostgreSQL 16
+- Docker / Docker Compose
+- `state_machines-activerecord` для статусов задач
 
-* System dependencies
+## Быстрый старт
 
-* Configuration
+### 1. Запустить Docker
 
-* Database creation
+```bash
+docker compose up --build
+```
 
-* Database initialization
+### 2. Создать и мигрировать базу данных
 
-* How to run the test suite
+В другом терминале:
 
-* Services (job queues, cache servers, search engines, etc.)
+```bash
+docker compose run --rm web bundle exec rails db:create db:migrate
+```
 
-* Deployment instructions
+### 3. Поддерживаемые endpoints
 
-* ...
+### Задачи
+
+- GET /api/v1/tasks
+- GET /api/v1/tasks/:id
+- POST /api/v1/tasks
+- PATCH /api/v1/tasks/:id
+- DELETE /api/v1/tasks/:id
+
+### Метки (теги)
+
+- POST /api/v1/tasks/:task_id/tags/:tag_id
+- DELETE /api/v1/tasks/:task_id/tags/:tag_id
+
+### Экземпляры повторяющихся задач
+
+- GET /api/v1/task_occurrences?from=YYYY-MM-DD&to=YYYY-MM-DD
+- PATCH /api/v1/tasks/:task_id/occurrences/:date/:event
+
+## Особенности реализации
+
+### CRUD задач
+
+Задача содержит:
+
+- title
+- description
+- due_date
+- status
+- recurrence_type
+
+### Теги
+
+- Поддерживается связь `Task` ⇄ `Tag` через `TaskTag`
+- Системные теги:
+  - отчетность
+  - операции
+  - звонок
+- Системные теги нельзя изменять и нельзя удалять
+
+### Периодичность задач
+
+Поддерживаются типы:
+
+- `none`
+- `daily`
+- `monthly`
+- `specific_dates`
+- `even_days`
+- `odd_days`
+
+Рекуррентные задачи хранят правила, а не все сгенерированные даты, чтобы избежать бесконечного роста.
+
+### Независимые экземпляры
+
+Для конкретных дней используется модель `TaskOccurrence`:
+
+- каждый день имеет собственный `occurrence_date`
+- статус `status` хранится независимо
+- возможные переходы:
+  - `planned`
+  - `in_progress`
+  - `done`
+  - `canceled`
+
+## Примеры
+
+### Создать задачу
+
+```bash
+curl -X POST http://localhost:3000/api/v1/tasks \
+ -H "Content-Type: application/json" \
+ -d '{
+"task": {
+"title": "Ежедневный обход",
+"description": "Обход палат",
+"due_date": "2026-05-21",
+"status": "planned",
+"recurrence_type": "daily",
+"recurrence_interval": 1,
+"recurrence_ends_on": "2026-06-21"
+}
+}'
+```
+
+### Фильтрация задач
+
+```bash
+curl "http://localhost:3000/api/v1/tasks?status=planned&due_date_from=2026-05-20&due_date_to=2026-05-21"
+```
+
+### Добавить тег к задаче
+
+```bash
+curl -X POST http://localhost:3000/api/v1/tasks/1/tags/1
+```
+
+### Получить повторения задач
+
+```bash
+curl "http://localhost:3000/api/v1/task_occurrences?from=2026-05-20&to=2026-05-30"
+```
+
+### Обновить статус конкретного экземпляра
+
+```bash
+curl -X PATCH http://localhost:3000/api/v1/tasks/1/occurrences/2026-05-21/complete
+```
+
+## Структура данных
+
+### Task
+
+- title
+- description
+- due_date
+- status
+- recurrence_type
+- recurrence_interval
+- recurrence_day_of_month
+- recurrence_dates
+  -recurrence_ends_on
+
+### TaskOccurrence
+
+- task_id
+- occurrence_date
+- status
+- shifted_time
+- canceled
+
+### Tag
+
+- name
+- system
+
+### TaskTag
+
+- task_id
+- tag_id
