@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_20_091220) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_21_151304) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,6 +45,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_091220) do
     t.datetime "created_at", null: false
     t.text "description"
     t.date "due_date"
+    t.date "recurrence_dates", default: [], array: true
+    t.integer "recurrence_day_of_month"
+    t.date "recurrence_ends_on"
+    t.integer "recurrence_interval"
     t.string "recurrence_type"
     t.string "status"
     t.string "title"
