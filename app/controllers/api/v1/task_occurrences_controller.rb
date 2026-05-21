@@ -1,35 +1,42 @@
 class Api::V1::TaskOccurrencesController < ApplicationController
-  before_action :set_occurrence
+  before_action :set_task, only: :update_status
 
-  def start
-    transition(:start!)
+  def index
+    from = params.require(:from)
+    to = params.require(:to)
+
+    occurrences = Task.all.flat_map do |task|
+      ::RecurringTasks::OccurrenceBuilder.new(task, from:, to:).call
+    end
+
+    render json: occurrences
   end
 
-  def complete
-    transition(:complete!)
-  end
+  def update_status
+    occurrence = @task.task_occurrences.find_or_create_by!(
+      occurrence_date: params[:date]
+    )
 
-  def cancel
-    transition(:cancel!)
-  end
+    event = permitted_event
 
-  def reopen
-    transition(:reopen!)
+    if occurrence.public_send("#{event}!")
+      render json: occurrence
+    else
+      render json: { errors: occurrence.errors.full_messages }, status: :unprocessable_entity
+    end
   end
 
   private
 
-  def set_occurrence
-    @occurrence = TaskOccurrence.find(params[:id])
+  def set_task
+    @task = Task.find(params[:task_id])
   end
 
-  def transition(event)
-    if @occurrence.send(event)
-      render json: @occurrence
-    else
-      render json: {
-        errors: @occurrence.errors.full_messages
-      }, status: :unprocessable_entity
-    end
+  def permitted_event
+    event = params[:event].to_s
+
+    return event if %w[start complete cancel reopen].include?(event)
+
+    raise ActionController::BadRequest, "Unsupported event"
   end
 end

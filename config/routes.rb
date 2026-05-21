@@ -5,15 +5,9 @@ Rails.application.routes.draw do
         post "tags/:tag_id", to: "task_tags#create"
         delete "tags/:tag_id", to: "task_tags#destroy"
 
-        resources :occurrences, controller: "task_occurrences", only: [] do
-          member do
-            patch :start
-            patch :complete
-            patch :cancel
-            patch :reopen
-          end
-        end
+        patch "occurrences/:date/:event", to: "task_occurrences#update_status"
       end
+        resources :task_occurrences, only: [ :index ]
     end
   end
 end
