@@ -3,6 +3,12 @@ class Api::V1::TasksController < ApplicationController
 
       def index
         tasks = Task.all
+
+        tasks = tasks.where(status: params[:status]) if params[:status].present?
+
+        tasks = tasks.where("due_date >= ?", params[:due_date_from]) if params[:due_date_from].present?
+        tasks = tasks.where("due_date <= ?", params[:due_date_to]) if params[:due_date_to].present?
+
         render json: tasks
       end
 
@@ -45,7 +51,11 @@ class Api::V1::TasksController < ApplicationController
           :description,
           :due_date,
           :status,
-          :recurrence_type
+          :recurrence_type,
+          :recurrence_interval,
+          :recurrence_day_of_month,
+          :recurrence_ends_on,
+          recurrence_dates: []
         )
       end
 end
