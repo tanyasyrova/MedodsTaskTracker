@@ -1,0 +1,363 @@
+---
+openapi: 3.0.1
+info:
+  title: MedodsTaskTracker API
+  version: v1
+  description: API для трекера рабочих задач медицинской информационной системы
+paths:
+  "/api/v1/task_occurrences":
+    get:
+      summary: List task occurrences within a date range
+      tags:
+      - Task Occurrences
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: true
+        description: Start date (YYYY-MM-DD)
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: true
+        description: End date (YYYY-MM-DD)
+        schema:
+          type: string
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/TaskOccurrence"
+        '400':
+          description: missing required parameters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/tasks/{task_id}/occurrences/{date}/{event}":
+    patch:
+      summary: Update occurrence status
+      tags:
+      - Task Occurrences
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      - name: date
+        in: path
+        format: date
+        required: true
+        description: Occurrence date (YYYY-MM-DD)
+        schema:
+          type: string
+      - name: event
+        in: path
+        required: true
+        description: "State machine event (start, complete, cancel, reopen):\n * `start`
+          \n * `complete` \n * `cancel` \n * `reopen` \n "
+        enum:
+        - start
+        - complete
+        - cancel
+        - reopen
+        schema:
+          type: string
+      responses:
+        '200':
+          description: status updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TaskOccurrence"
+        '404':
+          description: task not found
+        '400':
+          description: invalid event
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/tasks":
+    get:
+      summary: List tasks
+      tags:
+      - Tasks
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: due_date_from
+        in: query
+        format: date
+        schema:
+          type: string
+      - name: due_date_to
+        in: query
+        format: date
+        schema:
+          type: string
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Task"
+    post:
+      summary: Create a new task
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Task"
+        '422':
+          description: invalid parameters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  "$ref": "#/components/schemas/Task"
+              required:
+              - task
+        required: true
+  "/api/v1/tasks/{id}":
+    get:
+      summary: Get task by ID
+      tags:
+      - Tasks
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Task"
+        '404':
+          description: task not found
+    patch:
+      summary: Update a task
+      tags:
+      - Tasks
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: task updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Task"
+        '404':
+          description: task not found
+        '422':
+          description: invalid parameters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  "$ref": "#/components/schemas/Task"
+              required:
+              - task
+        required: true
+    delete:
+      summary: Delete a task
+      tags:
+      - Tasks
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: task deleted
+        '404':
+          description: task not found
+  "/api/v1/tasks/{task_id}/tags/{tag_id}":
+    post:
+      summary: Add a tag to a task
+      tags:
+      - Tags
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      - name: tag_id
+        in: path
+        required: true
+        description: Tag ID
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: tag added
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Tag"
+        '404':
+          description: task or tag not found
+        '422':
+          description: tag already added
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    delete:
+      summary: Remove a tag from a task
+      tags:
+      - Tags
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        description: Task ID
+        schema:
+          type: integer
+      - name: tag_id
+        in: path
+        required: true
+        description: Tag ID
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: tag removed
+        '404':
+          description: task or tag not found
+servers:
+- url: http://localhost:3000
+  description: Development server
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+        recurrence_type:
+          type: string
+        recurrence_interval:
+          type: integer
+        recurrence_day_of_month:
+          type: integer
+        recurrence_dates:
+          type: array
+          items:
+            type: string
+            format: date
+        recurrence_ends_on:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date_time
+        updated_at:
+          type: string
+          format: date_time
+      required:
+      - id
+      - title
+      - due_date
+      - status
+      - recurrence_type
+    TaskOccurrence:
+      type: object
+      properties:
+        task_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        occurrence_date:
+          type: string
+          format: date
+        status:
+          type: string
+        persisted:
+          type: boolean
+        occurrence_id:
+          type: integer
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        system:
+          type: boolean
+        created_at:
+          type: string
+          format: date_time
+        updated_at:
+          type: string
+          format: date_time
+    Error:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+          description: Array of error messages
