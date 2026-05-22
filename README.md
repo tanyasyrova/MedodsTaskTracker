@@ -9,6 +9,7 @@ API-модуль трекера рабочих задач для медицин�
 - PostgreSQL 16
 - Docker / Docker Compose
 - `state_machines-activerecord` для статусов задач
+- swagger API докумпентация
 
 ## Быстрый старт
 
@@ -26,7 +27,32 @@ docker compose up --build
 docker compose run --rm web bundle exec rails db:create db:migrate
 ```
 
-### 3. Поддерживаемые endpoints
+## Swagger API документация
+
+- Документация генерируется с помощью rswag
+- Готовый Swagger доступен в UI по адресу:
+  - `http://localhost:3000/api-docs`
+- Файл спецификации находится в:
+  - swagger.yaml
+- Генерация документации:
+
+```bash
+docker compose run --rm web bundle exec rails rswag:specs:swaggerize
+```
+
+**Что документируется**
+
+- GET /api/v1/tasks
+- GET /api/v1/tasks/:id
+- POST /api/v1/tasks
+- PATCH /api/v1/tasks/:id
+- DELETE /api/v1/tasks/:id
+- POST /api/v1/tasks/:task_id/tags/:tag_id
+- DELETE /api/v1/tasks/:task_id/tags/:tag_id
+- GET /api/v1/task_occurrences?from=YYYY-MM-DD&to=YYYY-MM-DD
+- PATCH /api/v1/tasks/:task_id/occurrences/:date/:event
+
+## Поддерживаемые endpoints
 
 ### Задачи
 
