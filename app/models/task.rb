@@ -16,4 +16,7 @@ class Task < ApplicationRecord
   validates :due_date, presence: true
   validates :status, presence: true
   validates :recurrence_type, inclusion: { in: RECURRENCE_TYPES }
+
+  scope :by_status, ->(status) { where(status:) }
+  scope :by_date_range, ->(from, to) { where(due_date: from..to) }
 end

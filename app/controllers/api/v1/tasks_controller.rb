@@ -6,8 +6,9 @@ class Api::V1::TasksController < ApplicationController
 
         tasks = tasks.where(status: params[:status]) if params[:status].present?
 
-        tasks = tasks.where("due_date >= ?", params[:due_date_from]) if params[:due_date_from].present?
-        tasks = tasks.where("due_date <= ?", params[:due_date_to]) if params[:due_date_to].present?
+        if params[:due_date_from] && params[:due_date_to]
+          tasks = tasks.by_date_range(params[:due_date_from], params[:due_date_to])
+        end
 
         render json: tasks
       end

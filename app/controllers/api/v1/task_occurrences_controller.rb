@@ -5,7 +5,8 @@ class Api::V1::TaskOccurrencesController < ApplicationController
     from = params.require(:from)
     to = params.require(:to)
 
-    occurrences = Task.all.flat_map do |task|
+    tasks = Task.includes(:task_occurrences).all
+    occurrences = tasks.flat_map do |task|
       ::RecurringTasks::OccurrenceBuilder.new(task, from:, to:).call
     end
 
