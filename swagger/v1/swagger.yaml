@@ -298,8 +298,10 @@ components:
           type: string
         recurrence_interval:
           type: integer
+          nullable: true
         recurrence_day_of_month:
           type: integer
+          nullable: true
         recurrence_dates:
           type: array
           items:
@@ -308,6 +310,7 @@ components:
         recurrence_ends_on:
           type: string
           format: date
+          nullable: true
         created_at:
           type: string
           format: date_time

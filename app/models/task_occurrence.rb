@@ -20,5 +20,6 @@ class TaskOccurrence < ApplicationRecord
   end
 
   validates :occurrence_date, presence: true
+  validates :occurrence_date, uniqueness: { scope: :task_id }
   validates :status, presence: true
 end

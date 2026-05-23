@@ -1,6 +1,16 @@
 require "swagger_helper"
 
 RSpec.describe "Task Occurrences API", type: :request do
+  let(:task_record) do
+    Task.create!(
+      title: "Daily round",
+      description: "Check patients",
+      due_date: "2026-05-23",
+      status: "planned",
+      recurrence_type: "none"
+    )
+  end
+
   path "/api/v1/task_occurrences" do
     get "List task occurrences within a date range" do
       tags "Task Occurrences"
@@ -10,11 +20,17 @@ RSpec.describe "Task Occurrences API", type: :request do
       parameter name: :to, in: :query, type: :string, format: :date, required: true, description: "End date (YYYY-MM-DD)"
 
       response "200", "successful" do
+        let(:from) { "2026-05-01" }
+        let(:to) { "2026-05-31" }
+
         schema type: :array, items: { "$ref" => "#/components/schemas/TaskOccurrence" }
         run_test!
       end
 
       response "400", "missing required parameters" do
+        let(:from) { nil }
+        let(:to) { "2026-05-31" }
+
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
@@ -33,15 +49,27 @@ RSpec.describe "Task Occurrences API", type: :request do
         enum: %w[start complete cancel reopen]
 
       response "200", "status updated" do
+        let(:task_id) { task_record.id }
+        let(:date) { "2026-05-23" }
+        let(:event) { "complete" }
+
         schema "$ref" => "#/components/schemas/TaskOccurrence"
         run_test!
       end
 
       response "404", "task not found" do
+        let(:task_id) { 999_999 }
+        let(:date) { "2026-05-23" }
+        let(:event) { "complete" }
+
         run_test!
       end
 
       response "400", "invalid event" do
+        let(:task_id) { task_record.id }
+        let(:date) { "2026-05-23" }
+        let(:event) { "unsupported" }
+
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end

@@ -1,9 +1,10 @@
 module RecurringTasks
   class OccurrenceBuilder
-    def initialize(task, from:, to:)
+    def initialize(task, from:, to:, persisted_occurrences: [])
       @task = task
       @from = Date.parse(from.to_s)
       @to = Date.parse(to.to_s)
+      @persisted_occurrences = persisted_occurrences
     end
 
     def call
@@ -24,7 +25,7 @@ module RecurringTasks
 
     private
 
-    attr_reader :task, :from, :to
+    attr_reader :task, :from, :to, :persisted_occurrences
 
     def occurrence_dates
       dates =
@@ -45,7 +46,7 @@ module RecurringTasks
           []
         end
 
-      dates.compact.select { |date| date.between?(from, effective_to) }
+      dates.compact.select { |date| date.between?(lower_bound, effective_to) }
     end
 
     def effective_to
@@ -54,6 +55,8 @@ module RecurringTasks
 
     def daily_dates
       interval = task.recurrence_interval.presence || 1
+      return [] unless interval.positive?
+
       dates = []
       current_date = task.due_date
 
@@ -68,7 +71,7 @@ module RecurringTasks
     def monthly_dates
       day = task.recurrence_day_of_month || task.due_date.day
       dates = []
-      current_date = Date.new(from.year, from.month, 1)
+      current_date = Date.new(lower_bound.year, lower_bound.month, 1)
 
       while current_date <= effective_to
         if day <= current_date.end_of_month.day
@@ -82,16 +85,17 @@ module RecurringTasks
     end
 
     def dates_by_day_parity(even:)
-      (from..effective_to).select do |date|
+      (lower_bound..effective_to).select do |date|
         even ? date.day.even? : date.day.odd?
       end
     end
 
     def persisted_occurrences_by_date
-      @persisted_occurrences_by_date ||= task
-        .task_occurrences
-        .where(occurrence_date: from..effective_to)
-        .index_by(&:occurrence_date)
+      @persisted_occurrences_by_date ||= persisted_occurrences.index_by(&:occurrence_date)
+    end
+
+    def lower_bound
+      [ from, task.due_date ].max
     end
   end
 end

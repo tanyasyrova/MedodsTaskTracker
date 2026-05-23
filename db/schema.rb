@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_21_151304) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_062931) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,6 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_151304) do
     t.string "name"
     t.boolean "system"
     t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_tags_on_name", unique: true
   end
 
   create_table "task_occurrences", force: :cascade do |t|
@@ -29,6 +30,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_151304) do
     t.string "status"
     t.bigint "task_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["task_id", "occurrence_date"], name: "index_task_occurrences_on_task_id_and_occurrence_date", unique: true
     t.index ["task_id"], name: "index_task_occurrences_on_task_id"
   end
 
@@ -38,6 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_151304) do
     t.bigint "task_id", null: false
     t.datetime "updated_at", null: false
     t.index ["tag_id"], name: "index_task_tags_on_tag_id"
+    t.index ["task_id", "tag_id"], name: "index_task_tags_on_task_id_and_tag_id", unique: true
     t.index ["task_id"], name: "index_task_tags_on_task_id"
   end
 
