@@ -11,7 +11,7 @@ RSpec.describe TaskTag, type: :model do
     )
   end
 
-  let(:tag) { Tag.create!(name: "звонок", system: true) }
+  let(:tag) { Tag.create!(name: "task-tag-spec-tag", system: false) }
 
   it "is valid with task and tag" do
     task_tag = described_class.new(task: task, tag: tag)
