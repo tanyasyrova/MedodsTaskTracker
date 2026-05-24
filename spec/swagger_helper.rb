@@ -32,7 +32,7 @@ RSpec.configure do |config|
               status: { type: :string },
               recurrence_type: { type: :string },
               recurrence_interval: { type: :integer, nullable: true },
-              recurrence_day_of_month: { type: :integer, nullable: true },
+              recurrence_day_of_month: { type: :integer, nullable: true, minimum: 1, maximum: 31 },
               recurrence_dates: { type: :array, items: { type: :string, format: :date } },
               recurrence_ends_on: { type: :string, format: :date, nullable: true },
               created_at: { type: :string, format: :date_time },

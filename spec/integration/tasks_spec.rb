@@ -65,10 +65,12 @@ RSpec.describe "Tasks API", type: :request do
         let(:task) do
           {
             task: {
-              title: "",
-              description: "Missing required fields",
+              title: "Invalid monthly task",
+              description: "Invalid day",
+              due_date: "2026-05-23",
               status: "planned",
-              recurrence_type: "none"
+              recurrence_type: "monthly",
+              recurrence_day_of_month: 0
             }
           }
         end
