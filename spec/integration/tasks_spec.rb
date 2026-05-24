@@ -39,7 +39,7 @@ RSpec.describe "Tasks API", type: :request do
       parameter name: :task, in: :body, required: true, schema: {
         type: :object,
         properties: {
-          task: { "$ref" => "#/components/schemas/Task" }
+          task: { "$ref" => "#/components/schemas/TaskInput" }
         },
         required: [ "task" ]
       }
@@ -110,7 +110,7 @@ RSpec.describe "Tasks API", type: :request do
       parameter name: :task, in: :body, required: true, schema: {
         type: :object,
         properties: {
-          task: { "$ref" => "#/components/schemas/Task" }
+          task: { "$ref" => "#/components/schemas/TaskUpdateInput" }
         },
         required: [ "task" ]
       }

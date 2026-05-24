@@ -62,15 +62,14 @@ paths:
       - name: event
         in: path
         required: true
-        description: "State machine event (start, complete, cancel, reopen):\n * `start`
-          \n * `complete` \n * `cancel` \n * `reopen` \n "
-        enum:
-        - start
-        - complete
-        - cancel
-        - reopen
+        description: State machine event (start, complete, cancel, reopen)
         schema:
           type: string
+          enum:
+          - start
+          - complete
+          - cancel
+          - reopen
       responses:
         '200':
           description: status updated
@@ -140,7 +139,7 @@ paths:
               type: object
               properties:
                 task:
-                  "$ref": "#/components/schemas/Task"
+                  "$ref": "#/components/schemas/TaskInput"
               required:
               - task
         required: true
@@ -198,7 +197,7 @@ paths:
               type: object
               properties:
                 task:
-                  "$ref": "#/components/schemas/Task"
+                  "$ref": "#/components/schemas/TaskUpdateInput"
               required:
               - task
         required: true
@@ -325,6 +324,73 @@ components:
       - due_date
       - status
       - recurrence_type
+    TaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+        recurrence_type:
+          type: string
+        recurrence_interval:
+          type: integer
+          nullable: true
+        recurrence_day_of_month:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 31
+        recurrence_dates:
+          type: array
+          items:
+            type: string
+            format: date
+        recurrence_ends_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - title
+      - due_date
+      - status
+      - recurrence_type
+    TaskUpdateInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date
+        status:
+          type: string
+        recurrence_type:
+          type: string
+        recurrence_interval:
+          type: integer
+          nullable: true
+        recurrence_day_of_month:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 31
+        recurrence_dates:
+          type: array
+          items:
+            type: string
+            format: date
+        recurrence_ends_on:
+          type: string
+          format: date
+          nullable: true
     TaskOccurrence:
       type: object
       properties:

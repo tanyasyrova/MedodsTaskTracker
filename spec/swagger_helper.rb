@@ -40,6 +40,35 @@ RSpec.configure do |config|
             },
             required: %w[id title due_date status recurrence_type]
           },
+          TaskInput: {
+            type: :object,
+            properties: {
+              title: { type: :string },
+              description: { type: :string },
+              due_date: { type: :string, format: :date },
+              status: { type: :string },
+              recurrence_type: { type: :string },
+              recurrence_interval: { type: :integer, nullable: true },
+              recurrence_day_of_month: { type: :integer, nullable: true, minimum: 1, maximum: 31 },
+              recurrence_dates: { type: :array, items: { type: :string, format: :date } },
+              recurrence_ends_on: { type: :string, format: :date, nullable: true }
+            },
+            required: %w[title due_date status recurrence_type]
+          },
+          TaskUpdateInput: {
+            type: :object,
+            properties: {
+              title: { type: :string },
+              description: { type: :string },
+              due_date: { type: :string, format: :date },
+              status: { type: :string },
+              recurrence_type: { type: :string },
+              recurrence_interval: { type: :integer, nullable: true },
+              recurrence_day_of_month: { type: :integer, nullable: true, minimum: 1, maximum: 31 },
+              recurrence_dates: { type: :array, items: { type: :string, format: :date } },
+              recurrence_ends_on: { type: :string, format: :date, nullable: true }
+            }
+          },
           TaskOccurrence: {
             type: :object,
             properties: {

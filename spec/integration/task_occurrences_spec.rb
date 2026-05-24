@@ -44,9 +44,12 @@ RSpec.describe "Task Occurrences API", type: :request do
 
       parameter name: :task_id, in: :path, type: :integer, required: true, description: "Task ID"
       parameter name: :date, in: :path, type: :string, format: :date, required: true, description: "Occurrence date (YYYY-MM-DD)"
-      parameter name: :event, in: :path, type: :string, required: true,
+      parameter name: :event, in: :path, required: true,
         description: "State machine event (start, complete, cancel, reopen)",
-        enum: %w[start complete cancel reopen]
+        schema: {
+          type: :string,
+          enum: %w[start complete cancel reopen]
+        }
 
       response "200", "status updated" do
         let(:task_id) { task_record.id }
