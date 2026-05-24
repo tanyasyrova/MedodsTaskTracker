@@ -9,7 +9,8 @@ Rails.application.routes.draw do
 
         patch "occurrences/:date/:event", to: "task_occurrences#update_status"
       end
-        resources :task_occurrences, only: [ :index ]
+
+      resources :task_occurrences, only: [ :index ]
     end
   end
 end

@@ -8,11 +8,11 @@ class Api::V1::TaskOccurrencesController < ApplicationController
       .where("due_date <= ?", to)
       .where("recurrence_ends_on IS NULL OR recurrence_ends_on >= ?", from)
 
-      task_ids = tasks.pluck(:id)
+    task_ids = tasks.pluck(:id)
 
-      persisted_occurrences_by_task_id = TaskOccurrence
-        .where(task_id: task_ids, occurrence_date: from..to)
-        .group_by(&:task_id)
+    persisted_occurrences_by_task_id = TaskOccurrence
+      .where(task_id: task_ids, occurrence_date: from..to)
+      .group_by(&:task_id)
 
     occurrences = tasks.flat_map do |task|
       persisted_occurrences = persisted_occurrences_by_task_id.fetch(task.id, [])
