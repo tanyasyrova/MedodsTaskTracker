@@ -74,6 +74,18 @@ docker compose run --rm web bundle exec rails rswag:specs:swaggerize
 - GET /api/v1/task_occurrences?from=YYYY-MM-DD&to=YYYY-MM-DD
 - PATCH /api/v1/tasks/:task_id/occurrences/:date/:event
 
+## Тесты
+
+```bash
+docker compose exec web bundle exec rspec
+```
+
+Тестовое покрытие включает:
+
+- request/rswag specs для API и Swagger-документации;
+- model specs для валидаций и ограничений;
+- service specs для логики генерации повторений.
+
 ## Особенности реализации
 
 ### CRUD задач
