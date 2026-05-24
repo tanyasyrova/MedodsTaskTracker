@@ -19,13 +19,15 @@ API-модуль трекера рабочих задач для медицин�
 docker compose up --build
 ```
 
-### 2. Создать и мигрировать базу данных
+### 2. Создать, мигрировать и заполнить базу данных
 
 В другом терминале:
 
 ```bash
-docker compose run --rm web bundle exec rails db:create db:migrate
+docker compose run --rm web bundle exec rails db:create db:migrate db:seed
 ```
+
+`seed` создает обязательные системные теги
 
 ## Swagger API документация
 
