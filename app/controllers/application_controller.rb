@@ -8,11 +8,11 @@ class ApplicationController < ActionController::API
   private
 
   def render_not_found(exception)
-    render json: { error: exception.message }, status: :not_found
+    render json: { errors: [ exception.message ] }, status: :not_found
   end
 
   def render_bad_request(exception)
-    render json: { error: exception.message }, status: :bad_request
+    render json: { errors: [ exception.message ] }, status: :bad_request
   end
 
   def render_unprocessable_entity(exception)
@@ -20,6 +20,6 @@ class ApplicationController < ActionController::API
   end
 
   def render_invalid_transition(exception)
-    render json: { error: exception.message }, status: :unprocessable_entity
+    render json: { errors: [ exception.message ] }, status: :unprocessable_entity
   end
 end

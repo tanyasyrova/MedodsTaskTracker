@@ -6,7 +6,7 @@ class Api::V1::TaskTagsController < ApplicationController
     task_tag = @task.task_tags.find_or_initialize_by(tag: @tag)
 
     if task_tag.persisted?
-      render json: { error: "Tag already added to task" }, status: :unprocessable_entity
+      render json: { errors: [ "Tag already added to task" ] }, status: :unprocessable_entity
     elsif task_tag.save
       render json: @task.reload.tags, status: :created
     else
@@ -21,7 +21,7 @@ class Api::V1::TaskTagsController < ApplicationController
       task_tag.destroy
       head :no_content
     else
-      render json: { error: "Tag is not assigned to task" }, status: :not_found
+      render json: { errors: [ "Tag is not assigned to task" ] }, status: :not_found
     end
   end
 
