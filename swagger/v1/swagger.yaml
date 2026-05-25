@@ -35,7 +35,7 @@ paths:
                 items:
                   "$ref": "#/components/schemas/TaskOccurrence"
         '400':
-          description: missing required parameters
+          description: date range is too large
           content:
             application/json:
               schema:

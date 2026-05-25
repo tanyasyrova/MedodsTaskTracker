@@ -34,6 +34,22 @@ RSpec.describe "Task Occurrences API", type: :request do
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
+
+      response "400", "from is after to" do
+        let(:from) { "2026-06-01" }
+        let(:to) { "2026-05-31" }
+
+        schema "$ref" => "#/components/schemas/Error"
+        run_test!
+      end
+
+      response "400", "date range is too large" do
+        let(:from) { "2026-05-01" }
+        let(:to) { "2026-06-02" }
+
+        schema "$ref" => "#/components/schemas/Error"
+        run_test!
+      end
     end
   end
 
